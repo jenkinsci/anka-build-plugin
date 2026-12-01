@@ -1,6 +1,7 @@
 def jenkins_ci_credentials_id = "accounts.jenkins.com"
 def github_ssh_credentials_id = "github-service-user-veertu"
 def github_ssh_repo_url = "git@github.com:jenkinsci/anka-build-plugin.git"
+def releaseBranch = "master"
 
 def getPluginReleaseTagName = {
     def pomWithoutParent = readFile('pom.xml').replaceFirst(/(?s)<parent>.*?<\/parent>/, '')
@@ -97,6 +98,12 @@ def abortUnlessManuallyTriggered = {
     }
 }
 
+def abortUnlessReleaseBranch = {
+    if (env.BRANCH_NAME && env.BRANCH_NAME != releaseBranch) {
+        error("Releases run from ${releaseBranch}. This build is ${env.BRANCH_NAME}.")
+    }
+}
+
 def runPluginMavenRelease = { String mvnGoals ->
     withCredentials([
         usernamePassword(
@@ -128,9 +135,9 @@ def runPluginMavenRelease = { String mvnGoals ->
             git config user.email "support@veertu.com"
             git config user.name "Veertu Jenkins Release"
 
-            # Jenkins multibranch checks out a commit (detached HEAD); release plugin needs a branch ref.
-            git fetch origin "${env.BRANCH_NAME}"
-            git checkout -B "${env.BRANCH_NAME}" "origin/${env.BRANCH_NAME}"
+            # Jenkins checks out a detached commit. release:prepare commits on a branch, so attach master.
+            git fetch origin ${releaseBranch}
+            git checkout -B ${releaseBranch} origin/${releaseBranch}
 
             mvn -B ${mvnGoals}
         """
@@ -166,6 +173,7 @@ pipeline {
             steps {
                 script {
                     abortUnlessManuallyTriggered()
+                    abortUnlessReleaseBranch()
                 }
             }
         }

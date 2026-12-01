@@ -31,7 +31,7 @@ Once a PR is submitted, maintainers will determine that the PR will provide a vi
 
 Once the PR is approved by a maintainer, it will be put into a "code freeze" state, which usually means we are running our internal tests on it.
 
-After it has been cleared, it will be (squash) merged to a release branch and labeled accordingly.
+After it has been cleared, it will be (squash) merged to master and labeled accordingly.
 
 Labels will be used/set by maintainers throughout the life-cycle of the Issue. Check out our [Label Reference](#labeling-reference) to understand which labels are used.
 
