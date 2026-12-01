@@ -3,7 +3,7 @@ def github_ssh_credentials_id = "github-service-user-veertu"
 def github_ssh_repo_url = "git@github.com:jenkinsci/anka-build-plugin.git"
 def releaseBranch = "master"
 
-def getPluginReleaseTagName = {
+def getPluginPomVersion = {
     def pomWithoutParent = readFile('pom.xml').replaceFirst(/(?s)<parent>.*?<\/parent>/, '')
     def versionMatcher = pomWithoutParent =~ /(?s)<version>([^<]+)<\/version>/
 
@@ -11,12 +11,21 @@ def getPluginReleaseTagName = {
         error('Unable to determine project version from pom.xml')
     }
 
-    def snapshotVersion = versionMatcher.group(1).trim()
+    return versionMatcher.group(1).trim()
+}
+
+def getPluginReleaseTagName = {
+    def snapshotVersion = getPluginPomVersion()
     if (!snapshotVersion.endsWith('-SNAPSHOT')) {
         error("Expected a snapshot project version before release, found ${snapshotVersion}")
     }
 
     return "anka-build-${snapshotVersion.replaceFirst(/-SNAPSHOT$/, '')}"
+}
+
+def showVersion = { String versionLabel ->
+    currentBuild.displayName = "#${env.BUILD_NUMBER} ${versionLabel}"
+    currentBuild.description = versionLabel
 }
 
 def withGithubSsh = { Closure body ->
@@ -174,6 +183,14 @@ pipeline {
                 script {
                     abortUnlessManuallyTriggered()
                     abortUnlessReleaseBranch()
+                    def pomVersion = getPluginPomVersion()
+                    if (params.rollback_release) {
+                        showVersion("rollback ${pomVersion}")
+                    } else if (pomVersion.endsWith('-SNAPSHOT')) {
+                        showVersion(pomVersion.replaceFirst(/-SNAPSHOT$/, ''))
+                    } else {
+                        showVersion(pomVersion)
+                    }
                 }
             }
         }

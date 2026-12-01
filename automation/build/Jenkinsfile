@@ -22,22 +22,34 @@ pipeline {
     } }
     stages {
         stage('Build Plugin') { steps {
-            sh '''
-                # Override Plugin-Version's snapshot suffix so the Jenkins
-                # plugins page shows when this snapshot was built and which
-                # commit it came from, e.g.
-                #   Version 2.14.0-SNAPSHOT (built-20260422.2122-2f59a88d)
-                PLUGIN_BUILD_TIMESTAMP_UTC=$(date -u +%Y%m%d.%H%M)
-                PLUGIN_GIT_SHORT_SHA=$(git rev-parse --short=8 HEAD 2>/dev/null || echo unknown)
-                PLUGIN_VERSION_DESCRIPTION="built-${PLUGIN_BUILD_TIMESTAMP_UTC}-${PLUGIN_GIT_SHORT_SHA}"
-                echo "[Jenkinsfile] plugin.version.description: ${PLUGIN_VERSION_DESCRIPTION}"
-                MAVEN_SKIP_TESTS_FLAG=""
-                if [ "${SKIP_TESTS}" = "true" ]; then
-                    MAVEN_SKIP_TESTS_FLAG="-DskipTests=true"
+            script {
+                def pomWithoutParent = readFile('pom.xml').replaceFirst(/(?s)<parent>.*?<\/parent>/, '')
+                def versionMatcher = pomWithoutParent =~ /(?s)<version>([^<]+)<\/version>/
+                if (!versionMatcher.find()) {
+                    error('Unable to determine project version from pom.xml')
+                }
+                def pomVersion = versionMatcher.group(1).trim()
+                versionMatcher = null
+                def versionDescription = sh(
+                    script: '''
+                        set -euo pipefail
+                        timestamp=$(date -u +%Y%m%d.%H%M)
+                        sha=$(git rev-parse --short=8 HEAD 2>/dev/null || echo unknown)
+                        printf 'built-%s-%s' "$timestamp" "$sha"
+                    ''',
+                    returnStdout: true
+                ).trim()
+                def versionLabel = "${pomVersion} (${versionDescription})"
+                currentBuild.displayName = "#${env.BUILD_NUMBER} ${versionLabel}"
+                currentBuild.description = versionLabel
+                echo "[Jenkinsfile] plugin.version.description: ${versionDescription}"
+                def skipTestsFlag = ''
+                if (params.SKIP_TESTS) {
+                    skipTestsFlag = '-DskipTests=true'
                     echo "[Jenkinsfile] SKIP_TESTS=true: skipping unit tests"
-                fi
-                mvn -Dplugin.version.description="${PLUGIN_VERSION_DESCRIPTION}" ${MAVEN_SKIP_TESTS_FLAG} package
-            '''
+                }
+                sh "mvn -Dplugin.version.description=\"${versionDescription}\" ${skipTestsFlag} package"
+            }
         } }
         stage('Archive') { steps {
             archiveArtifacts artifacts: '**/target/anka-build.hpi', onlyIfSuccessful: true
