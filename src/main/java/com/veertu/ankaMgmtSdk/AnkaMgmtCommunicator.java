@@ -842,7 +842,7 @@ public class AnkaMgmtCommunicator {
         GET, POST, DELETE, PUT
     }
 
-    static class HttpDeleteWithBody extends HttpEntityEnclosingRequestBase {
+    static final class HttpDeleteWithBody extends HttpEntityEnclosingRequestBase {
         public static final String METHOD_NAME = "DELETE";
 
         public HttpDeleteWithBody(final String uri) {

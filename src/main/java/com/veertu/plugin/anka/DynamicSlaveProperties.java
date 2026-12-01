@@ -29,7 +29,7 @@ public class DynamicSlaveProperties extends AbstractSlaveTemplate {
 
     @DataBoundConstructor
     public DynamicSlaveProperties(String masterVmId) {
-        this.setMasterVmId(masterVmId);
+        this.masterVmId = masterVmId;
         saveImageParameters = new SaveImageParameters(false, null, null,
                 true, null, false,false, false);
     }

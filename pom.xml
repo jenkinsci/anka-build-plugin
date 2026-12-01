@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.jenkins-ci.plugins</groupId>
         <artifactId>plugin</artifactId>
-        <version>6.2236.v12dd4c483242</version>
+        <version>6.2250.va_d01d559a_209</version>
         <relativePath />
     </parent>
     <groupId>io.jenkins.plugins</groupId>
@@ -15,7 +15,7 @@
 
     <properties>
         <!-- https://www.jenkins.io/doc/developer/plugin-development/choosing-jenkins-baseline/ -->
-        <jenkins.baseline>2.528</jenkins.baseline>
+        <jenkins.baseline>2.580</jenkins.baseline>
         <jenkins.version>${jenkins.baseline}.3</jenkins.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <hpi.compatibleSinceVersion>2.0.0</hpi.compatibleSinceVersion>
@@ -29,6 +29,11 @@
         <ban-deprecated-stapler.skip>false</ban-deprecated-stapler.skip>
         <ban-commons-lang-2.skip>false</ban-commons-lang-2.skip>
 
+        <!-- Temporary overrides for provided transitive deps of jenkins-core 2.580.3.
+             Remove once jenkins.baseline ships these versions natively. -->
+        <spring-security.override.version>7.1.3</spring-security.override.version>
+        <spring-framework.override.version>7.0.11</spring-framework.override.version>
+
         <!-- Runtime-required minimum versions of dependency plugins, enforced at Jenkins startup by
              DependencyVerifier. The <dependency><version> floors below are intentionally LOW so that
              the plugin always loads its classes; these properties are the REAL required minimums.
@@ -36,11 +41,11 @@
              verify-required-dep-versions-in-sync build step will fail the build if any <dependency>
              here lacks a matching entry. See README.md "Dependency floors" for background. -->
         <required.plain-credentials.version>199.v9f8e1f741799</required.plain-credentials.version>
-        <required.bouncycastle-api.version>2.30.1.80-261.v00c0e2618ec3</required.bouncycastle-api.version>
-        <required.json-api.version>20251224-185.v0cc18490c62c</required.json-api.version>
-        <required.workflow-basic-steps.version>1079.vce64b_a_929c5a_</required.workflow-basic-steps.version>
-        <required.workflow-durable-task-step.version>1434.v1b_595c29ddd7</required.workflow-durable-task-step.version>
-        <required.ssh-slaves.version>3.1031.v72c6b_883b_869</required.ssh-slaves.version>
+        <required.bouncycastle-api.version>2.30.1.86.2-310.v4655f6742752</required.bouncycastle-api.version>
+        <required.json-api.version>20260814-226.v20f9685d642c</required.json-api.version>
+        <required.workflow-basic-steps.version>1129.v60e3c7e6654d</required.workflow-basic-steps.version>
+        <required.workflow-durable-task-step.version>1479.v56e587f413a_7</required.workflow-durable-task-step.version>
+        <required.ssh-slaves.version>3.1097.v868116049892</required.ssh-slaves.version>
         <required.node-iterator-api.version>72.vc90e81737df1</required.node-iterator-api.version>
 
         <!-- Parent default is -Xms768M -Xmx768M with reuseForks=false. Small CI agents fail when many
@@ -81,10 +86,65 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Override provided transitive deps from jenkins-core 2.580.3 to patched releases
+                 (CVE-2026-59273, CVE-2026-59374/59418/59419/59389/59398/59429/59430/59431,
+                 CVE-2026-124077). Declared directly instead of importing Spring BOMs to avoid
+                 Maven 4 duplicate-BOM-import warnings against jenkins-bom. Remove once
+                 jenkins.baseline ships these versions. -->
+            <dependency>
+                <groupId>org.springframework.security</groupId>
+                <artifactId>spring-security-web</artifactId>
+                <version>${spring-security.override.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.security</groupId>
+                <artifactId>spring-security-core</artifactId>
+                <version>${spring-security.override.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.security</groupId>
+                <artifactId>spring-security-crypto</artifactId>
+                <version>${spring-security.override.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-core</artifactId>
+                <version>${spring-framework.override.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-aop</artifactId>
+                <version>${spring-framework.override.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-beans</artifactId>
+                <version>${spring-framework.override.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-context</artifactId>
+                <version>${spring-framework.override.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-expression</artifactId>
+                <version>${spring-framework.override.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-web</artifactId>
+                <version>${spring-framework.override.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-codec</groupId>
+                <artifactId>commons-codec</artifactId>
+                <version>1.23.0</version>
+            </dependency>
             <dependency>
                 <groupId>io.jenkins.tools.bom</groupId>
                 <artifactId>bom-${jenkins.baseline}.x</artifactId>
-                <version>6607.v3ed3d8ddfed8</version>
+                <version>7436.v02974117228b_</version>
                 <scope>import</scope>
                 <type>pom</type>
             </dependency>
