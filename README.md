@@ -22,9 +22,14 @@ Node Labels can set an optional **Java Path** (path to the Java binary on the An
 
 ## Dependency Requirements
 
-The Anka Build plugin requires the following Jenkins plugin dependencies at the
-minimum versions listed below. If you install the `.hpi` manually rather than
-through the Jenkins Update Center, you MUST upgrade these dependencies first.
+The Anka Build plugin requires:
+
+- **Jenkins:** `2.580.3` or newer
+- **Java:** `21` or newer
+
+It also requires the following Jenkins plugin dependencies at the minimum
+versions listed below. If you install the `.hpi` manually rather than through
+the Jenkins Update Center, you MUST upgrade these dependencies first.
 
 | Jenkins plugin               | Minimum version                          |
 | ---------------------------- | ---------------------------------------- |
@@ -67,6 +72,8 @@ dependency check. When bumping `jenkins.baseline` or the BOM, update the
 `<dependency>` has a matching property.
 
 ### Build
+
+Building locally requires **JDK 21 or newer** and **Maven 3.9.6+**.
 
 Build locally with Maven:
 
