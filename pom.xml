@@ -31,7 +31,7 @@
 
         <!-- Temporary overrides for provided transitive deps of jenkins-core 2.580.3.
              Remove once jenkins.baseline ships these versions natively. -->
-        <spring-security.override.version>7.1.3</spring-security.override.version>
+        <spring-security.override.version>7.2.0</spring-security.override.version>
         <spring-framework.override.version>7.0.11</spring-framework.override.version>
 
         <!-- Runtime-required minimum versions of dependency plugins, enforced at Jenkins startup by
