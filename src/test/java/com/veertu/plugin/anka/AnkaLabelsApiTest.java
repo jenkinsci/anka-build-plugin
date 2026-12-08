@@ -194,6 +194,41 @@ public class AnkaLabelsApiTest {
     }
 
     @Test
+    public void replace_withDiskSize_bindsDiskValue() throws Exception {
+        addCloudWithTemplates(List.of(baselineTemplate("L1", "vm-1")), true);
+        String templateJson = singleTemplateJson("L1", "vm-replaced", "tag-x").replace("\"disk\":0", "\"disk\":100");
+        String body = "{\"mode\":\"replace\",\"templates\":[" + templateJson + "]}";
+        int code = postLabels(CLOUD, body, "Bearer " + TOKEN);
+        assertThat(code, is(200));
+
+        AnkaMgmtCloud updated = AnkaMgmtCloud.get(CLOUD);
+        assertThat(updated.getTemplates().size(), is(1));
+        assertThat(updated.getTemplates().get(0).getDisk(), is(100));
+    }
+
+    @Test
+    public void replace_withStringDiskSize_returns400() throws Exception {
+        addCloudWithTemplates(List.of(baselineTemplate("L1", "vm-1")), true);
+        String bad = singleTemplateJson("L1", "vm-1", "t").replace("\"disk\":0", "\"disk\":\"100G\"");
+        String body = "{\"mode\":\"replace\",\"templates\":[" + bad + "]}";
+        int code = postLabels(CLOUD, body, "Bearer " + TOKEN);
+        assertThat(code, is(400));
+    }
+
+    @Test
+    public void replace_whenDiskOmitted_defaultsToZero() throws Exception {
+        addCloudWithTemplates(List.of(baselineTemplate("L1", "vm-1")), true);
+        String withoutDisk = singleTemplateJson("L1", "vm-replaced", "tag-x").replace("\"disk\":0,", "");
+        String body = "{\"mode\":\"replace\",\"templates\":[" + withoutDisk + "]}";
+        int code = postLabels(CLOUD, body, "Bearer " + TOKEN);
+        assertThat(code, is(200));
+
+        AnkaMgmtCloud updated = AnkaMgmtCloud.get(CLOUD);
+        assertThat(updated.getTemplates().size(), is(1));
+        assertThat(updated.getTemplates().get(0).getDisk(), is(0));
+    }
+
+    @Test
     public void templateCloudName_isSetFromTargetCloud() throws Exception {
         addCloudWithTemplates(List.of(baselineTemplate("L1", "vm-1")), true);
         String body = "{\"mode\":\"replace\",\"templates\":["

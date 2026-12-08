@@ -1,0 +1,24 @@
+jenkins:
+  clouds:
+    - ankaMgmt:
+        ankaMgmtUrl: "https://veertu-anka"
+        cloudInstanceCap: 100
+        cloudName: "Veertu anka"
+        templates:
+          - cloudName: "Veertu anka"
+            label: "macos-disk-100"
+            masterVmId: "xxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+            disk: 100
+            deleteLatest: false
+            dontAppendTimestamp: false
+            saveImage: false
+            suspend: false
+            waitForBuildToFinish: false
+          - cloudName: "Veertu anka"
+            label: "macos-disk-omitted"
+            masterVmId: "xxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+            deleteLatest: false
+            dontAppendTimestamp: false
+            saveImage: false
+            suspend: false
+            waitForBuildToFinish: false
