@@ -291,6 +291,7 @@ public class AnkaLabelsApiTest {
                 1800,
                 0,
                 0,
+                0,
                 false,
                 masterVmId,
                 null,
@@ -325,6 +326,7 @@ public class AnkaLabelsApiTest {
                 + "\"schedulingTimeout\":1800,"
                 + "\"vcpu\":0,"
                 + "\"vram\":0,"
+                + "\"disk\":0,"
                 + "\"saveImage\":false,"
                 + "\"templateId\":\"" + masterVmId + "\","
                 + "\"saveImageParameters\":{"

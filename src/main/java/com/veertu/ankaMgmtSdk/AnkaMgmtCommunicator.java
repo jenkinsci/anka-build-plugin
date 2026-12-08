@@ -234,7 +234,7 @@ public class AnkaMgmtCommunicator {
     }
 
     public String startVm(String templateId, String tag, String nameTemplate, String startUpScript, String groupId,
-                          int priority, String name, String externalId, int vcpu, int vram) throws AnkaMgmtException {
+                          int priority, String name, String externalId, int vcpu, int vram, int disk) throws AnkaMgmtException {
         String url = "/api/v1/vm";
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("vmid", templateId);
@@ -264,6 +264,12 @@ public class AnkaMgmtCommunicator {
         if (vram > 0) {
             jsonObject.put("vram", vram);
         }
+        if (disk > 0) {
+            JSONObject diskObject = new JSONObject();
+            diskObject.put("size", disk + "G");
+            diskObject.put("skip_container_resize", false);
+            jsonObject.put("disk", diskObject);
+        }
         JSONObject jsonResponse = null;
         try {
             jsonResponse = this.doRequest(RequestMethod.POST, url, jsonObject);
@@ -282,7 +288,7 @@ public class AnkaMgmtCommunicator {
             String message = jsonResponse.getString("message");
             if (message.equals("No such tag " + tag)) {
                 AnkaMgmtCloud.Log("Tag " + tag + " not found. starting vm with latest tag");
-                return startVm(templateId, null, nameTemplate, startUpScript, groupId, priority, name, externalId, vcpu, vram);
+                return startVm(templateId, null, nameTemplate, startUpScript, groupId, priority, name, externalId, vcpu, vram, disk);
             }
         }
 

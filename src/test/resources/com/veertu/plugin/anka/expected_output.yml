@@ -12,6 +12,7 @@
       credentialsId: "anka-creds"
       deleteLatest: false
       description: "macos anka template"
+      disk: 0
       dontAppendTimestamp: false
       environments:
       - name: "test-name"

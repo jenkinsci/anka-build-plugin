@@ -42,6 +42,7 @@ public class AbstractSlaveTemplate {
     protected int priority;
     protected int vcpu;
     protected int vram;
+    protected int disk;
     protected SaveImageParameters saveImageParameters;
     protected String cloudName;
     protected int instanceCapacity;
@@ -375,6 +376,15 @@ public class AbstractSlaveTemplate {
     @DataBoundSetter
     public void setVram(int vram) {
         this.vram = vram;
+    }
+
+    public int getDisk() {
+        return disk;
+    }
+
+    @DataBoundSetter
+    public void setDisk(int disk) {
+        this.disk = disk;
     }
 
 

@@ -19,6 +19,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
@@ -33,7 +34,7 @@ public class AnkaMgmtCloudCreateSlavesTest {
         AnkaMgmtCloud cloud = newCloud("anka-create-durable");
         AnkaAPI api = mock(AnkaAPI.class);
         when(api.startVM(
-                anyString(), isNull(), isNull(), isNull(), anyInt(), anyString(), anyString(), anyInt(), anyInt()))
+                anyString(), isNull(), isNull(), isNull(), anyInt(), anyString(), anyString(), anyInt(), anyInt(), anyInt()))
                 .thenThrow(new AnkaMgmtException("start failed"));
         setAnkaApi(cloud, api);
 
@@ -42,7 +43,7 @@ public class AnkaMgmtCloudCreateSlavesTest {
 
         assertThat(slaves, empty());
         verify(api).startVM(
-                anyString(), isNull(), isNull(), isNull(), anyInt(), anyString(), anyString(), anyInt(), anyInt());
+                anyString(), isNull(), isNull(), isNull(), anyInt(), anyString(), anyString(), anyInt(), anyInt(), anyInt());
     }
 
     @Test
@@ -50,7 +51,7 @@ public class AnkaMgmtCloudCreateSlavesTest {
         AnkaMgmtCloud cloud = newCloud("anka-create-light");
         AnkaAPI api = mock(AnkaAPI.class);
         when(api.startVM(
-                anyString(), isNull(), isNull(), isNull(), anyInt(), anyString(), anyString(), anyInt(), anyInt()))
+                anyString(), isNull(), isNull(), isNull(), anyInt(), anyString(), anyString(), anyInt(), anyInt(), anyInt()))
                 .thenThrow(new AnkaMgmtException("start failed"));
         setAnkaApi(cloud, api);
 
@@ -61,7 +62,7 @@ public class AnkaMgmtCloudCreateSlavesTest {
                 () -> invokeCreateSlaves(cloud, "createNewLightWeightSlaves", template, 1));
         assertThat(thrown.getCause(), instanceOf(AnkaMgmtException.class));
         verify(api).startVM(
-                anyString(), isNull(), isNull(), isNull(), anyInt(), anyString(), anyString(), anyInt(), anyInt());
+                anyString(), isNull(), isNull(), isNull(), anyInt(), anyString(), anyString(), anyInt(), anyInt(), anyInt());
     }
 
     @Test
@@ -71,7 +72,7 @@ public class AnkaMgmtCloudCreateSlavesTest {
         when(api.getNodeGroups()).thenReturn(Collections.singletonList(nodeGroup(
                 "4894c60f-949d-4c5e-40d6-260c13bc0509", "onprem")));
         when(api.startVM(
-                anyString(), isNull(), isNull(), anyString(), anyInt(), anyString(), anyString(), anyInt(), anyInt()))
+                anyString(), isNull(), isNull(), anyString(), anyInt(), anyString(), anyString(), anyInt(), anyInt(), anyInt()))
                 .thenReturn("vm-instance-1");
         setAnkaApi(cloud, api);
         j.jenkins.clouds.add(cloud);
@@ -91,7 +92,32 @@ public class AnkaMgmtCloudCreateSlavesTest {
                 anyString(),
                 anyString(),
                 anyInt(),
+                anyInt(),
                 anyInt());
+    }
+
+    @Test
+    public void createNewLightWeightSlaves_dynamicStepDisk_passedToStartVm(JenkinsRule j) throws Exception {
+        AnkaMgmtCloud cloud = newCloud("anka-create-step-disk");
+        AnkaAPI api = mock(AnkaAPI.class);
+        when(api.startVM(
+                anyString(), isNull(), isNull(), isNull(), anyInt(), anyString(), anyString(), anyInt(), anyInt(), eq(100)))
+                .thenThrow(new AnkaMgmtException("start failed"));
+        setAnkaApi(cloud, api);
+
+        CreateDynamicAnkaNodeStep step = new CreateDynamicAnkaNodeStep("master-vm");
+        step.setDisk(100);
+        DynamicSlaveTemplate template = step.getDynamicSlaveTemplate();
+        template.setCloudName(cloud.getCloudName());
+        template.setLabel("label-dynamic");
+        template.setLaunchMethod(LaunchMethod.SSH);
+        template.setRetentionStrategy(new RunOnceCloudRetentionStrategy(5));
+
+        assertThrows(
+                InvocationTargetException.class,
+                () -> invokeCreateSlaves(cloud, "createNewLightWeightSlaves", template, 1));
+        verify(api).startVM(
+                anyString(), isNull(), isNull(), isNull(), anyInt(), anyString(), anyString(), anyInt(), anyInt(), eq(100));
     }
 
     private static AnkaMgmtCloud newCloud(String name) {
