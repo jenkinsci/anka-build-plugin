@@ -10,7 +10,7 @@
     </parent>
     <groupId>io.jenkins.plugins</groupId>
     <artifactId>anka-build</artifactId>
-    <version>3.5.0</version>
+    <version>3.5.1-SNAPSHOT</version>
     <packaging>hpi</packaging>
 
     <properties>
@@ -69,7 +69,7 @@
         <connection>scm:git:git@github.com:jenkinsci/anka-build-plugin.git</connection>
         <developerConnection>scm:git:git@github.com:jenkinsci/anka-build-plugin.git</developerConnection>
         <url>https://github.com/jenkinsci/anka-build-plugin</url>
-      <tag>anka-build-3.5.0</tag>
+      <tag>HEAD</tag>
   </scm>
     <repositories>
         <repository>
