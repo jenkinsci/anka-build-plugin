@@ -36,6 +36,18 @@ public class AnkaMgmtCommunicatorStartVmTest {
     }
 
     @Test
+    public void startVm_legacyOverloadDefaultsDiskToZero() throws Exception {
+        AtomicReference<JSONObject> capturedBody = new AtomicReference<>();
+
+        capturingCommunicator(capturedBody).startVm(
+                "tpl", null, "name-template", null, null, 0, "node", "ext", 4, 8192);
+
+        assertFalse(capturedBody.get().has("disk"));
+        assertThat(capturedBody.get().getInt("vcpu"), is(4));
+        assertThat(capturedBody.get().getInt("vram"), is(8192));
+    }
+
+    @Test
     public void startVm_preservesDiskOnNoSuchTagRetry() throws Exception {
         List<JSONObject> capturedBodies = new ArrayList<>();
         AnkaMgmtCommunicator communicator = new AnkaMgmtCommunicator("http://127.0.0.1:9") {

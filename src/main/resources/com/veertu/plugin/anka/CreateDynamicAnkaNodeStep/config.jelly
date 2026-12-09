@@ -117,6 +117,9 @@
         <f:entry title="${%Node Group}" field="group" description="The node group the vm will run on (enterprise only)">
             <f:textbox />
         </f:entry>
+        <f:entry title="${%Anka Disk}" field="disk" description="The disk size (in GB) of the Anka VM (0 for no change)">
+            <f:textbox clazz="number" default="0" />
+        </f:entry>
         <f:entry title="${%Priority}" field="priority" description="The job's priority, lowest is more urgent (enterprise only)">
             <f:textbox clazz="number" default="0" />
         </f:entry>

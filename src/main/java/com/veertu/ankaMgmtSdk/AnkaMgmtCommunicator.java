@@ -234,6 +234,11 @@ public class AnkaMgmtCommunicator {
     }
 
     public String startVm(String templateId, String tag, String nameTemplate, String startUpScript, String groupId,
+                          int priority, String name, String externalId, int vcpu, int vram) throws AnkaMgmtException {
+        return startVm(templateId, tag, nameTemplate, startUpScript, groupId, priority, name, externalId, vcpu, vram, 0);
+    }
+
+    public String startVm(String templateId, String tag, String nameTemplate, String startUpScript, String groupId,
                           int priority, String name, String externalId, int vcpu, int vram, int disk) throws AnkaMgmtException {
         String url = "/api/v1/vm";
         JSONObject jsonObject = new JSONObject();

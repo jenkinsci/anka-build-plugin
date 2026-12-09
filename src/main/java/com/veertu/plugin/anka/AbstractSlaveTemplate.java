@@ -567,6 +567,9 @@ public class AbstractSlaveTemplate {
         setJnlpJenkinsOverrideUrl(slave.getJnlpJenkinsOverrideUrl());
         setJnlpTunnel(slave.getJnlpTunnel());
         setPriority(slave.getPriority());
+        setVcpu(slave.getVcpu());
+        setVram(slave.getVram());
+        setDisk(slave.getDisk());
         setSuspend(slave.getSuspend());
         setTemplateId(slave.getTemplateId());
         setSaveImage(slave.getSaveImage());

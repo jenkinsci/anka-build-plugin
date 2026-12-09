@@ -121,4 +121,36 @@ public class AnkaAPITest {
 
         verify(communicator).updateVM("vm-1", null, null, "job #2", "https://jenkins.example/job/job/2/");
     }
+
+    @Test
+    public void startVM_legacyOverloadsDefaultDiskToZero() throws Exception {
+        AnkaMgmtCommunicator communicator = mock(AnkaMgmtCommunicator.class);
+        when(communicator.startVm("tpl", "tag", "custom", "script", "grp", 1, "node", "ext", 4, 8192, 0))
+                .thenReturn("vm-1");
+        when(communicator.startVm("tpl", "tag", "$template_name-$node_name-$ts", "script", "grp", 1, "node", "ext", 4, 8192, 0))
+                .thenReturn("vm-2");
+        AnkaAPI api = new AnkaAPI(communicator);
+
+        assertThat(api.startVM("tpl", "tag", "custom", "script", "grp", 1, "node", "ext", 4, 8192), is("vm-1"));
+        assertThat(api.startVM("tpl", "tag", "script", "grp", 1, "node", "ext", 4, 8192), is("vm-2"));
+
+        verify(communicator).startVm("tpl", "tag", "custom", "script", "grp", 1, "node", "ext", 4, 8192, 0);
+        verify(communicator).startVm("tpl", "tag", "$template_name-$node_name-$ts", "script", "grp", 1, "node", "ext", 4, 8192, 0);
+    }
+
+    @Test
+    public void startVM_forwardsDiskToCommunicator() throws Exception {
+        AnkaMgmtCommunicator communicator = mock(AnkaMgmtCommunicator.class);
+        when(communicator.startVm("tpl", "tag", "custom", "script", "grp", 1, "node", "ext", 4, 8192, 100))
+                .thenReturn("vm-1");
+        when(communicator.startVm("tpl", "tag", "$template_name-$node_name-$ts", "script", "grp", 1, "node", "ext", 4, 8192, 200))
+                .thenReturn("vm-2");
+        AnkaAPI api = new AnkaAPI(communicator);
+
+        assertThat(api.startVM("tpl", "tag", "custom", "script", "grp", 1, "node", "ext", 4, 8192, 100), is("vm-1"));
+        assertThat(api.startVM("tpl", "tag", "script", "grp", 1, "node", "ext", 4, 8192, 200), is("vm-2"));
+
+        verify(communicator).startVm("tpl", "tag", "custom", "script", "grp", 1, "node", "ext", 4, 8192, 100);
+        verify(communicator).startVm("tpl", "tag", "$template_name-$node_name-$ts", "script", "grp", 1, "node", "ext", 4, 8192, 200);
+    }
 }

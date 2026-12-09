@@ -326,7 +326,6 @@ public class AnkaLabelsApiTest {
                 1800,
                 0,
                 0,
-                0,
                 false,
                 masterVmId,
                 null,
