@@ -17,6 +17,7 @@ import static io.jenkins.plugins.casc.misc.Util.getJenkinsRoot;
 import static io.jenkins.plugins.casc.misc.Util.toStringFromYamlFile;
 import static io.jenkins.plugins.casc.misc.Util.toYamlString;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.notNullValue;
@@ -49,6 +50,27 @@ public class ConfigurationAsCodeTest {
     @ConfiguredWithCode("configuration-as-code-legacy.yml")
     public void should_support_legacy_configuration_export(JenkinsConfiguredWithCodeRule r) throws Exception {
         validateCasCExport(r);
+    }
+
+    @Test
+    @ConfiguredWithCode("configuration-as-code-disk.yml")
+    public void should_support_disk_size_and_omitted_disk_in_configuration_as_code(
+            JenkinsConfiguredWithCodeRule r) throws Exception {
+        AnkaMgmtCloud cloud = (AnkaMgmtCloud) r.jenkins.clouds.get(0);
+        List<? extends AnkaCloudSlaveTemplate> templates = cloud.getTemplates();
+        assertThat(templates, hasSize(2));
+
+        assertThat(templates.get(0).getLabelString(), is("macos-disk-100"));
+        assertThat(templates.get(0).getDisk(), is(100));
+
+        assertThat(templates.get(1).getLabelString(), is("macos-disk-omitted"));
+        assertThat(templates.get(1).getDisk(), is(0));
+
+        ConfiguratorRegistry registry = ConfiguratorRegistry.get();
+        ConfigurationContext context = new ConfigurationContext(registry);
+        final CNode exportedClouds = getJenkinsRoot(context).get("clouds");
+        String exported = toYamlString(exportedClouds);
+        assertThat(exported, containsString("disk: 100"));
     }
     
     private void validateCasCLoading(AnkaMgmtCloud cloud) {
@@ -112,6 +134,7 @@ public class ConfigurationAsCodeTest {
         assertThat(saveImageParameters.getWaitForBuildToFinish(), is(false));
 
         assertThat(template.getSchedulingTimeout(), is(1800));
+        assertThat(template.getDisk(), is(0));
         assertThat(template.getSuspend(), is(false));
         assertThat(template.getTemplateId(), is("xxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"));
         assertThat(template.getWaitForBuildToFinish(), is(false));

@@ -197,6 +197,18 @@ public class AbstractSlaveTemplateTest {
         assertThat(dest.getGroup(), is("onprem"));
     }
 
+    @Test
+    public void setPropertiesCopiesVcpuVramAndDisk() {
+        DynamicSlaveProperties source = new DynamicSlaveProperties("vm-id");
+        source.setVcpu(4);
+        source.setVram(8192);
+        source.setDisk(100);
+        AnkaCloudSlaveTemplate dest = source.toSlaveTemplate();
+        assertThat(dest.getVcpu(), is(4));
+        assertThat(dest.getVram(), is(8192));
+        assertThat(dest.getDisk(), is(100));
+    }
+
     private static NodeGroup nodeGroup(String id, String name) {
         JSONObject json = new JSONObject();
         json.put("id", id);

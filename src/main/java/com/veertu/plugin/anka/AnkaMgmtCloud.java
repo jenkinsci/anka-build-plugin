@@ -981,7 +981,7 @@ public class AnkaMgmtCloud extends Cloud {
             String newInstanceId = null;
             try {
                 String groupId = template.resolveGroupIdForStart();
-                newInstanceId = ankaAPI.startVM(template.getMasterVmId(), template.getTag(), startUpScript, groupId, template.getPriority(), nodeName, AnkaOnDemandSlave.getJenkinsNodeLink(nodeName), template.getVcpu(), template.getVram());
+                newInstanceId = ankaAPI.startVM(template.getMasterVmId(), template.getTag(), startUpScript, groupId, template.getPriority(), nodeName, AnkaOnDemandSlave.getJenkinsNodeLink(nodeName), template.getVcpu(), template.getVram(), template.getDisk());
                 AnkaLauncher launcher = new AnkaLauncher(this, template, newInstanceId, this.launchTimeout, this.maxLaunchRetries, this.launchRetryWaitTime, this.sshLaunchDelaySeconds, this.vmIPAssignWaitSeconds, this.vmIPAssignRetries);
                 slave = new AnkaOnDemandSlave(this, nodeName, template.getDescription(), template.getRemoteFS(), template.getNumberOfExecutors(), template.getMode(), template.getLabelString(), launcher, template.getNodeProperties(), template, newInstanceId);
                 newSlaves.add(slave);
@@ -1017,7 +1017,7 @@ public class AnkaMgmtCloud extends Cloud {
             String newInstanceId = null;
             try {
                 String groupId = template.resolveGroupIdForStart();
-                newInstanceId = ankaAPI.startVM(template.getMasterVmId(), template.getTag(), startUpScript, groupId, template.getPriority(), nodeName, AnkaOnDemandSlave.getJenkinsNodeLink(nodeName), template.getVcpu(), template.getVram());
+                newInstanceId = ankaAPI.startVM(template.getMasterVmId(), template.getTag(), startUpScript, groupId, template.getPriority(), nodeName, AnkaOnDemandSlave.getJenkinsNodeLink(nodeName), template.getVcpu(), template.getVram(), template.getDisk());
                 AnkaLauncher launcher = new AnkaLauncher(this, template, newInstanceId, this.launchTimeout, this.maxLaunchRetries, this.launchRetryWaitTime, this.sshLaunchDelaySeconds, this.vmIPAssignWaitSeconds, this.vmIPAssignRetries);
                 slave = new AnkaOnDemandSlave(this, nodeName, template.getDescription(), template.getRemoteFS(), template.getNumberOfExecutors(), template.getMode(), template.getLabelString(), launcher, template.getNodeProperties(), template, newInstanceId);
                 newSlaves.add(slave);

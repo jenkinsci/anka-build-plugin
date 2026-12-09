@@ -105,6 +105,7 @@ final class AnkaLabelsTemplateService {
         requireJsonNumberIfPresent(jo, prefix, "schedulingTimeout");
         requireJsonNumberIfPresent(jo, prefix, "vcpu");
         requireJsonNumberIfPresent(jo, prefix, "vram");
+        requireJsonNumberIfPresent(jo, prefix, "disk");
         requireJsonNumberIfPresent(jo, prefix, "SSHPort");
         requireJsonNumberIfPresent(jo, prefix, "idleMinutes");
         requireJsonNumberIfPresent(jo, prefix, "instanceCapacity");

@@ -42,6 +42,7 @@ public class AbstractSlaveTemplate {
     protected int priority;
     protected int vcpu;
     protected int vram;
+    protected int disk;
     protected SaveImageParameters saveImageParameters;
     protected String cloudName;
     protected int instanceCapacity;
@@ -377,6 +378,15 @@ public class AbstractSlaveTemplate {
         this.vram = vram;
     }
 
+    public int getDisk() {
+        return disk;
+    }
+
+    @DataBoundSetter
+    public void setDisk(int disk) {
+        this.disk = disk;
+    }
+
 
     protected String valOrNull(String val) {
         if (val == null || val.isEmpty()) {
@@ -557,6 +567,9 @@ public class AbstractSlaveTemplate {
         setJnlpJenkinsOverrideUrl(slave.getJnlpJenkinsOverrideUrl());
         setJnlpTunnel(slave.getJnlpTunnel());
         setPriority(slave.getPriority());
+        setVcpu(slave.getVcpu());
+        setVram(slave.getVram());
+        setDisk(slave.getDisk());
         setSuspend(slave.getSuspend());
         setTemplateId(slave.getTemplateId());
         setSaveImage(slave.getSaveImage());

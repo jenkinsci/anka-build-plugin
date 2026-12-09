@@ -257,6 +257,15 @@ public class CreateDynamicAnkaNodeStep extends Step {
         dynamicSlaveTemplate.setVram(vram);
     }
 
+    public int getDisk() {
+        return dynamicSlaveTemplate.getDisk();
+    }
+
+    @DataBoundSetter
+    public void setDisk(int disk) {
+        dynamicSlaveTemplate.setDisk(disk);
+    }
+
     public Boolean getSuspend() {
         return dynamicSlaveTemplate.getSuspend();
     }

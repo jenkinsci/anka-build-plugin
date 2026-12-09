@@ -53,4 +53,5 @@ jenkins:
             templateId: "xxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
             vcpu: 0
             vram: 0
+            disk: 0
             waitForBuildToFinish: false 

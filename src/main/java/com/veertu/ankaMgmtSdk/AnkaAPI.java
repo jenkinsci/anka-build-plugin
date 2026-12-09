@@ -97,13 +97,23 @@ public class AnkaAPI {
     @SuppressFBWarnings(value = "NM_CONFUSING",
             justification = "startVM is the long-standing public SDK method name; renaming would break the plugin API.")
     public String startVM(String templateId, String tag, String nameTemplate, String startUpScript, String groupId, int priority, String name, String externalId, int vcpu, int vram) throws AnkaMgmtException {
-        String id = communicator.startVm(templateId, tag, nameTemplate, startUpScript, groupId, priority, name, externalId, vcpu, vram);
+        return startVM(templateId, tag, nameTemplate, startUpScript, groupId, priority, name, externalId, vcpu, vram, 0);
+    }
+
+    @SuppressFBWarnings(value = "NM_CONFUSING",
+            justification = "startVM is the long-standing public SDK method name; renaming would break the plugin API.")
+    public String startVM(String templateId, String tag, String nameTemplate, String startUpScript, String groupId, int priority, String name, String externalId, int vcpu, int vram, int disk) throws AnkaMgmtException {
+        String id = communicator.startVm(templateId, tag, nameTemplate, startUpScript, groupId, priority, name, externalId, vcpu, vram, disk);
         invalidateCache();
         return id;
     }
 
     public String startVM(String templateId, String tag, String startUpScript, String groupId, int priority, String name, String externalId, int vcpu, int vram) throws AnkaMgmtException {
-        String id = communicator.startVm(templateId, tag, "$template_name-$node_name-$ts", startUpScript, groupId, priority, name, externalId, vcpu, vram);
+        return startVM(templateId, tag, startUpScript, groupId, priority, name, externalId, vcpu, vram, 0);
+    }
+
+    public String startVM(String templateId, String tag, String startUpScript, String groupId, int priority, String name, String externalId, int vcpu, int vram, int disk) throws AnkaMgmtException {
+        String id = communicator.startVm(templateId, tag, "$template_name-$node_name-$ts", startUpScript, groupId, priority, name, externalId, vcpu, vram, disk);
         invalidateCache();
         return id;
     }
